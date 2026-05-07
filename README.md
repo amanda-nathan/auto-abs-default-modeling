@@ -25,14 +25,24 @@ Can we predict which auto loans will default using only publicly available data?
 
 ![EDA](figures/eda_distributions.png)
 
-## Pipeline
+## Project Map
 
 ```
-src/fetch_edgar.py    Search EFTS API, download EX-102 XML, parse to parquet
-src/features.py       Target engineering + 22 predictive features
-src/train.py          Logistic regression, XGBoost, neural network
-src/fairness.py       Geographic disparate impact + credit tier analysis
-src/api.py            FastAPI scoring endpoint
+auto-abs-default-modeling/
+├── src/
+│   ├── fetch_edgar.py     Pulls ABS-EE filings from SEC EDGAR, parses XML to parquet
+│   ├── features.py        Target definition + 22 features (LTV, seasoning, shortfall, etc.)
+│   ├── train.py           Trains logistic regression, XGBoost, neural net
+│   ├── fairness.py        Disparate impact testing by state and credit tier
+│   └── api.py             FastAPI scoring endpoint (POST /score)
+├── notebooks/
+│   └── analysis.ipynb     Full walkthrough with plots and math appendix
+├── figures/               Charts rendered by the notebook
+├── data/
+│   ├── raw/               Downloaded XML from EDGAR (gitignored)
+│   └── processed/         Parquet files (gitignored)
+├── models/                Trained model artifacts (gitignored)
+└── pyproject.toml         Dependencies managed by uv
 ```
 
 ## Default Definition
