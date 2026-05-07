@@ -1,2 +1,79 @@
-# auto-abs-default-modeling
-  Auto loan default prediction using SEC EDGAR ABS loan-level data. Feature engineering, gradient boosting, neural nets, fairness analysis.
+# Auto Loan Default Prediction Using SEC EDGAR ABS-EE Data
+
+End-to-end credit scoring pipeline that acquires loan-level data from SEC EDGAR filings, engineers features, trains three model families, and evaluates for both predictive power and fairness.
+
+## Results
+
+| Model | AUC | KS Statistic | Gini |
+|-------|-----|-------------|------|
+| Logistic Regression | 0.875 | 0.590 | 0.750 |
+| XGBoost | 0.922 | 0.694 | 0.844 |
+| Neural Network | 0.956 | 0.802 | 0.912 |
+
+![Model Comparison](figures/model_comparison.png)
+
+## Data
+
+168,643 loan records from three Ally Auto Receivables Trust ABS-EE filings (2024), acquired via the free SEC EDGAR EFTS API. Each record contains:
+
+- Borrower attributes: credit score, payment-to-income ratio, co-borrower status
+- Loan terms: amount, rate, term, LTV
+- Vehicle details: make, model, year, new/used, type
+- Performance: payment history, delinquency status, repossession, charge-off
+
+![EDA](figures/eda_distributions.png)
+
+## Pipeline
+
+```
+src/fetch_edgar.py   -- Search EFTS API, download EX-102 XML, parse to parquet
+src/features.py      -- Target engineering + 22 predictive features
+src/train.py         -- Logistic regression, XGBoost, neural network
+src/fairness.py      -- Geographic disparate impact + credit tier analysis
+src/api.py           -- FastAPI scoring endpoint
+```
+
+## Default Definition
+
+A loan is classified as in default if any of: 60+ days delinquent, repossessed, or charged off. This is the standard definition used in auto ABS credit analysis. The observed default rate is 6.2%.
+
+## Key Features
+
+Top predictive features by XGBoost importance:
+
+1. **underpaid** (63%) -- whether borrower paid less than scheduled
+2. **payment_shortfall** (8%) -- dollar amount of underpayment
+3. **seasoning_pct** (3%) -- loan maturity progress
+4. **balance_ratio** (2%) -- remaining principal as fraction of original
+5. **obligorCreditScore** (2%) -- borrower FICO score
+
+![Feature Importance](figures/feature_importance.png)
+
+## Fairness Analysis
+
+Geographic disparate impact testing using the four-fifths rule flags 11 states. Mississippi and Nevada show the highest denial rate ratios; California and New Jersey the lowest.
+
+![Fairness](figures/fairness_analysis.png)
+
+## Quickstart
+
+```bash
+uv sync
+uv run python src/fetch_edgar.py      # download data
+uv run python src/features.py         # engineer features
+OMP_NUM_THREADS=1 uv run python src/train.py  # train models
+uv run python src/fairness.py         # run fairness analysis
+```
+
+Scoring API:
+```bash
+OMP_NUM_THREADS=1 uv run uvicorn api:app --app-dir src
+curl -X POST http://localhost:8000/score -H "Content-Type: application/json" \
+  -d '{"obligorCreditScore": 720, "originalLoanAmount": 35000, ...}'
+```
+
+See [notebooks/analysis.ipynb](notebooks/analysis.ipynb) for the full walkthrough with visualizations and mathematical appendix.
+
+## Tech Stack
+
+Python 3.13, pandas, scikit-learn, XGBoost, PyTorch, FastAPI, lxml, matplotlib, seaborn
