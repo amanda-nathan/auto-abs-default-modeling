@@ -1,6 +1,8 @@
 # Auto Loan Default Prediction Using SEC EDGAR ABS-EE Data
 
-End-to-end credit scoring pipeline that acquires loan-level data from SEC EDGAR filings, engineers features, trains three model families, and evaluates for both predictive power and fairness.
+## TL;DR
+
+Can we predict which auto loans will default using only publicly available data? This project pulls 168K real loan records from SEC filings (the same data Wall Street uses to price auto loan bonds), builds three ML models to predict default, and tests whether the models are fair across geographies. The best model (a neural network) achieves 0.956 AUC. The full analysis, math, and visualizations are in the [notebook](notebooks/analysis.ipynb).
 
 ## Results
 
@@ -26,11 +28,11 @@ End-to-end credit scoring pipeline that acquires loan-level data from SEC EDGAR 
 ## Pipeline
 
 ```
-src/fetch_edgar.py   -- Search EFTS API, download EX-102 XML, parse to parquet
-src/features.py      -- Target engineering + 22 predictive features
-src/train.py         -- Logistic regression, XGBoost, neural network
-src/fairness.py      -- Geographic disparate impact + credit tier analysis
-src/api.py           -- FastAPI scoring endpoint
+src/fetch_edgar.py    Search EFTS API, download EX-102 XML, parse to parquet
+src/features.py       Target engineering + 22 predictive features
+src/train.py          Logistic regression, XGBoost, neural network
+src/fairness.py       Geographic disparate impact + credit tier analysis
+src/api.py            FastAPI scoring endpoint
 ```
 
 ## Default Definition
@@ -41,11 +43,11 @@ A loan is classified as in default if any of: 60+ days delinquent, repossessed, 
 
 Top predictive features by XGBoost importance:
 
-1. **underpaid** (63%) -- whether borrower paid less than scheduled
-2. **payment_shortfall** (8%) -- dollar amount of underpayment
-3. **seasoning_pct** (3%) -- loan maturity progress
-4. **balance_ratio** (2%) -- remaining principal as fraction of original
-5. **obligorCreditScore** (2%) -- borrower FICO score
+1. **underpaid** (63%) - whether borrower paid less than scheduled
+2. **payment_shortfall** (8%) - dollar amount of underpayment
+3. **seasoning_pct** (3%) - loan maturity progress
+4. **balance_ratio** (2%) - remaining principal as fraction of original
+5. **obligorCreditScore** (2%) - borrower FICO score
 
 ![Feature Importance](figures/feature_importance.png)
 
