@@ -2,7 +2,9 @@
 
 ## TL;DR
 
-Can we predict which auto loans will default using only publicly available data? This project pulls 168K real loan records from SEC filings (the same data Wall Street uses to price auto loan bonds), builds three ML models to predict default, and tests whether the models are fair across geographies. The best model (a neural network) achieves 0.956 AUC. The full analysis, math, and visualizations are in the [notebook](notebooks/analysis.ipynb).
+Can we predict which auto loans will default using only publicly available data? This project pulls 168K real loan records from SEC filings (the same data Wall Street uses to price auto loan bonds), builds three ML models to predict default, and tests whether the models are fair across geographies. The best model (a neural network) achieves 0.956 AUC.
+
+**[View the interactive analysis with maps](https://amanda-nathan.github.io/auto-abs-default-modeling/)** | [Static notebook](notebooks/analysis.ipynb)
 
 ## Results
 
