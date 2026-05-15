@@ -1,8 +1,17 @@
 # Auto Loan Default Prediction Using SEC EDGAR ABS-EE Data
 
+> **Known issues (work in progress)**
+>
+> 1. **Target leakage.** The top feature (`underpaid`, 63% of XGBoost importance) is a near-restatement of the target. A borrower who is 60+ days delinquent has by definition missed payments. The 0.956 AUC reflects this leakage, not real predictive power. Fix: split features into origination-only (FICO, LTV, rate, vehicle) vs surveillance (payment behavior), and build two separate models for two separate use cases. Expect origination AUC in the 0.72-0.78 range, which is realistic for credit.
+> 2. **Train/test split.** Same loan appears across multiple monthly filings. Random row-level split lets the model memorize borrowers. Fix: group by `assetNumber` using GroupShuffleSplit and validate out-of-time (train on earlier filings, test on later).
+> 3. **Calibration.** AUC/KS/Gini are ranking metrics only. For pricing or expected loss, predicted probabilities need to be accurate, not just correctly ordered. Fix: add Brier score, reliability diagram, Platt scaling.
+> 4. **Explainability.** Global feature importances are not enough for ECOA adverse action notices. Fix: add SHAP for per-loan reason codes.
+> 5. **Fairness methodology.** State is a geographic proxy, not a protected class. Fix: use most-favored-group as reference (EEOC standard), note BISG for race imputation.
+> 6. **Single issuer.** All 168K loans are from Ally. Model reflects Ally's underwriting funnel, not the broader market. Fix: add Ford, Toyota, Santander filings.
+
 ## TL;DR
 
-Can we predict which auto loans will default using only publicly available data? This project pulls 168K real loan records from SEC filings (the same data Wall Street uses to price auto loan bonds), builds three ML models to predict default, and tests whether the models are fair across geographies. The best model (a neural network) achieves 0.956 AUC.
+Can we predict which auto loans will default using only publicly available data? This project pulls 168K real loan records from SEC filings (the same data Wall Street uses to price auto loan bonds), builds three ML models, and tests for geographic fairness. The current AUC numbers are inflated by target leakage (see above). The data pipeline and modeling framework are sound; the feature engineering needs the fixes listed above.
 
 **[View the interactive analysis with maps](https://amanda-nathan.github.io/auto-abs-default-modeling/)** | [Static notebook](notebooks/analysis.ipynb)
 
